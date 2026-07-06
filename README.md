@@ -180,7 +180,7 @@ git push origin v0.1.0
 
 The [Release workflow](.github/workflows/release.yml) then:
 1. Builds a slim, multi-stage Docker image
-2. Scans it with **Trivy** (blocks the release on any *fixable* High/Critical CVE)
+2. Scans it with **Trivy** and uploads findings to the **Security tab** (advisory; set `exit-code: '1'` in the workflow to block releases on fixable High/Critical CVEs)
 3. Publishes `ghcr.io/arnaudp01/pulsewatch:<version>` (+ `latest`)
 4. Opens a GitHub Release with auto-generated notes
 
