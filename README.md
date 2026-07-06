@@ -6,6 +6,7 @@
 [![CI](https://github.com/ArnaudP01/pulsewatch/actions/workflows/ci.yml/badge.svg)](https://github.com/ArnaudP01/pulsewatch/actions/workflows/ci.yml)
 [![Python 3.9+](https://img.shields.io/badge/python-3.9+-blue.svg)](https://www.python.org/downloads/)
 [![License: MIT](https://img.shields.io/badge/License-MIT-yellow.svg)](LICENSE)
+[![Docker](https://img.shields.io/badge/docker%20image-ghcr.io-blue)](https://github.com/ArnaudP01/pulsewatch/pkgs/container/pulsewatch)
 
 ---
 
@@ -146,6 +147,44 @@ docker compose logs -f
 
 The container runs as a non-root user. Mount `config.yaml` to override the built-in config, and the
 `pulsewatch-data` volume keeps your SQLite history across restarts.
+
+## 🐳 Published image (GHCR)
+
+Each release publishes an image to the GitHub Container Registry — no build needed:
+
+```bash
+# Pull the latest release
+docker pull ghcr.io/arnaudp01/pulsewatch:latest
+
+# Run it with your own config (mounted read-only)
+docker run --rm \
+  -v "$(pwd)/config.yaml:/app/config.yaml:ro" \
+  -v pulsewatch-data:/app/data \
+  ghcr.io/arnaudp01/pulsewatch:latest
+```
+
+Or run a **one-shot** check pass and print the report:
+
+```bash
+docker run --rm ghcr.io/arnaudp01/pulsewatch:latest once --config config.yaml
+```
+
+## 🚀 Releases
+
+Releases are **fully automated**. Push a version tag and the pipeline does the rest:
+
+```bash
+git tag v0.1.0
+git push origin v0.1.0
+```
+
+The [Release workflow](.github/workflows/release.yml) then:
+1. Builds a slim, multi-stage Docker image
+2. Scans it with **Trivy** (blocks the release on any *fixable* High/Critical CVE)
+3. Publishes `ghcr.io/arnaudp01/pulsewatch:<version>` (+ `latest`)
+4. Opens a GitHub Release with auto-generated notes
+
+A tag `v1.2.3` produces the image tags `1.2.3`, `1.2` and `latest`.
 
 ## Testing & quality
 

@@ -30,3 +30,23 @@ jobs:
 
       - name: Test (pytest + coverage)
         run: pytest --cov=pulsewatch --cov-report=term-missing
+
+  docker:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+
+      - name: Set up Docker Buildx
+        uses: docker/setup-buildx-action@v3
+
+      - name: Build image (no push)
+        uses: docker/build-push-action@v6
+        with:
+          context: .
+          load: true
+          tags: pulsewatch:ci
+          cache-from: type=gha
+          cache-to: type=gha,mode=max
+
+      - name: Smoke test — run --version inside the image
+        run: docker run --rm pulsewatch:ci --version
