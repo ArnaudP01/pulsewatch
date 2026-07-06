@@ -1,0 +1,54 @@
+# PulseWatch example configuration.
+# Copy to config.yaml and edit:  cp config.example.yaml config.yaml
+
+settings:
+  default_interval: 30   # seconds between checks (per-monitor override below)
+  default_timeout: 10    # seconds before a check times out
+  storage: ./pulsewatch.db
+  on_failure_only: true  # (reserved) only act on failures
+
+alerts:
+  webhook:
+    # Any Slack/Mattermost/Discord-compatible incoming webhook.
+    # Replace with your own; remove the whole `alerts` block to disable.
+    url: https://hooks.slack.com/services/REPLACE_ME
+    on_failure: true
+    on_recovery: true
+
+monitors:
+  - id: api-health
+    name: Public API
+    type: http
+    target: https://httpbin.org/status/200
+    interval: 30
+    timeout: 5
+    options:
+      expect_status: 200
+
+  - id: example-tcp
+    name: Example TCP reachability
+    type: tcp
+    target: example.com:80
+    interval: 60
+    timeout: 5
+
+  - id: root-disk
+    name: Root filesystem
+    type: disk
+    target: "/"            # Windows: use "C:\\"
+    options:
+      max_percent: 85
+
+  - id: cpu-load
+    name: CPU usage
+    type: cpu
+    interval: 60
+    options:
+      max_percent: 90
+
+  - id: memory
+    name: RAM usage
+    type: memory
+    interval: 60
+    options:
+      max_percent: 90

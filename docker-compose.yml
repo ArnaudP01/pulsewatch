@@ -1,0 +1,16 @@
+services:
+  pulsewatch:
+    build: .
+    image: pulsewatch:latest
+    container_name: pulsewatch
+    restart: unless-stopped
+    environment:
+      - TZ=UTC
+    volumes:
+      # Override the built-in config with your own (read-only):
+      - ./config.yaml:/app/config.yaml:ro
+      # Persist the SQLite history across container restarts:
+      - pulsewatch-data:/app/data
+
+volumes:
+  pulsewatch-data:
